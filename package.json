@@ -1,7 +1,7 @@
 {
   "name": "mastery-loop",
   "version": "1.0.0",
-  "description": "通用学习教练 Skill：全局骨架 + 分层测验 + 事件驱动复习（认知负荷 / 刻意练习 / SOLO）。兼容 OpenCode、Claude Code、Codex 等所有 SKILL.md agent；技能 ID 为 learn-coach",
+  "description": "通用学习专家 Skill：全局骨架 + 分层测验 + 事件驱动复习（认知负荷 / 刻意练习 / SOLO）。兼容 OpenCode、Claude Code、Codex 等所有 SKILL.md agent；技能 ID 为 learn-coach",
   "license": "Apache-2.0",
   "bin": {
     "mastery-loop": "bin/install.js"

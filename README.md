@@ -1,4 +1,4 @@
-# Learn Coach
+# Better Learning Expert
 
 一个通用的 **SKILL.md 技能**：把"我想学 X"变成一条**可验证**的学习路径——全局骨架 → 单块循环 → 分层测验 → 跨块整合 → 事件驱动复习。
 
@@ -10,7 +10,7 @@
 2. **记录到层级，不记录 pass/fail**：`unistructural → multistructural → relational → extended abstract` 每一跳都落盘，中断后从那一层往上接，不重讲。
 3. **复习按事件驱动**：按关卡而非时间为节奏——节奏断续时不会堆成复习大会。
 
-> **名字对照**：npm 包名 `mastery-loop`（`npx mastery-loop` 安装）；技能 ID `learn-coach`（agent 里 `@learn-coach` 调用）。两者刻意分离：包名只管分发，ID 由目录名决定。
+> **名字对照**：显示名 `高级学习专家 / Better Learning Expert`；npm 包名 `mastery-loop`（`npx mastery-loop` 安装）；技能 ID `learn-coach`（agent 里 `@learn-coach` 调用）。三者刻意分离：显示名管界面，包名管分发，ID 由目录名决定。
 
 License: [Apache-2.0](LICENSE)
 
