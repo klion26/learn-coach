@@ -115,10 +115,16 @@ def main() -> None:
             print(f"✗ {slug}: {e}")
             continue
 
-        shutil.copy2(f, f.with_suffix(".html.bak"))
+        bak = f.with_suffix(".html.bak")
+        if bak.exists():
+            n = 2
+            while f.with_suffix(f".html.bak{n}").exists():
+                n += 1
+            bak = f.with_suffix(f".html.bak{n}")
+        shutil.copy2(f, bak)
         f.write_text(new)
         ids = [c["id"] for c in data["chunks"]]
-        print(f"✓ {slug}: {len(ids)} 个节点（{ids[0]}…{ids[-1]}），已备份 map.html.bak")
+        print(f"✓ {slug}: {len(ids)} 个节点（{ids[0]}…{ids[-1]}），备份 {bak.name}")
 
 
 if __name__ == "__main__":
