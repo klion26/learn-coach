@@ -22,12 +22,12 @@
   .node { border:1px solid var(--line); border-radius:11px; padding:10px 12px; cursor:pointer; background:var(--bg);
           position:relative; z-index:1; }
   .node:hover, .node:focus-visible { border-color:var(--fg); outline:none; }
-  .node .head { display:flex; align-items:baseline; gap:6px; }
+  .node .head { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; min-width:0; }
   .node .id { font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--fg);
               background:color-mix(in srgb, var(--fg) 9%, transparent); border-radius:5px; padding:3px 5px;
               flex:0 0 auto; letter-spacing:.02em; }
-  .node .t { font-weight:600; font-size:15px; }
-  .node .o { color:var(--muted); font-size:13px; margin-top:3px; }
+  .node .t { font-weight:600; font-size:15px; flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
+  .node .o { color:var(--muted); font-size:13px; margin-top:3px; overflow-wrap:anywhere; }
   .node.core { border-left:3px solid var(--core); }
   .node.passed {
     background: color-mix(in srgb, var(--ok) 10%, var(--bg));
@@ -44,7 +44,7 @@
   .badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); font-weight: 600; }
   .badge.now { color: var(--now); border-color: color-mix(in srgb, var(--now) 45%, var(--line)); font-weight: 600; }
   .badge { font-size:11px; padding:1px 6px; border-radius:999px; border:1px solid var(--line); color:var(--muted);
-           margin-left:6px; vertical-align:2px; white-space:nowrap; }
+           white-space:nowrap; flex:0 0 auto; line-height:1.5; }
   #detail { margin-top:10px; border-top:1px solid var(--line); padding-top:14px; min-height:86px; font-size:15px; }
   #detail b { display:block; margin-bottom:4px; }
   #detail code { font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
