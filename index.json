@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "learn-coach",
-      "version": "1.0.0",
+      "version": "2",
       "files": [
         "SKILL.md",
         "README.md",
@@ -15,6 +15,7 @@
         "scripts/list.sh",
         "scripts/record.py",
         "scripts/review.py",
+        "scripts/upgrade-maps.py",
         "scripts/selftest.sh",
         "templates/quiz.html",
         "templates/map.html"
