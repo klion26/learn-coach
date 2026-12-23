@@ -107,6 +107,7 @@ learn-coach/
 │   ├── list.sh           列出主题、关卡、进度
 │   ├── record.py         记录一次已验证的层级（自动写盘）
 │   ├── review.py         按优先级挑选复习项
+│   ├── note.py           写错误概念 / pending / 能力 / 暂停等其余字段
 │   ├── upgrade-maps.py   模板升级后重建已有地图（保留数据，自动备份）
 │   └── selftest.sh       自测（临时目录，不碰真实数据）
 ├── templates/
@@ -169,8 +170,8 @@ mkdir -p /tmp/catalog && cp index.json /tmp/catalog/ && cp -R . /tmp/catalog/lea
 模板更新后，旧主题的地图不会自动变。用脚本重建（数据原样保留，旧文件备份为 `map.html.bak`）：
 
 ```sh
-bash scripts/upgrade-maps.py                # 全部主题
-bash scripts/upgrade-maps.py rust-ownership # 只升一个
+python3 scripts/upgrade-maps.py                # 全部主题
+python3 scripts/upgrade-maps.py rust-ownership # 只升一个
 ```
 
 新版地图会给每个节点加可见 id（`c1`…）、给依赖连线加箭头，并在 hover 时高亮相关边。
@@ -181,7 +182,7 @@ bash scripts/upgrade-maps.py rust-ownership # 只升一个
 bash scripts/selftest.sh
 ```
 
-在 `mktemp -d` 里构造假主题，验证：未达标也记层级、达标判定、`--result` 覆盖、复习优先级、列表输出、`state.json` 结构。
+在 `mktemp -d` 里构造假主题，验证：未达标也记层级、达标判定、`--result` 覆盖、复习优先级（含 fragile 与错误概念）、退役规则、`note.py` 各子命令、列表输出、`state.json` 结构。
 
 ## 已知限制
 

@@ -4,13 +4,16 @@
 用法：
   record.py <slug> --chunk c3 --level relational --evidence "GATE3 四问全对"
   可选：--target extended_abstract（默认取 state.json 里的 mission.targetSolo）
-        --force-fail    强制标记本次未达标（层级照记）
+        --result pass|fail  复习时直接指定结果，不按目标层级判定
+        --fragile       答对但信心低（< 40%）：照常通过，但复习优先
+        --force-fail    （旧参数）等同 --result fail
 
 做的事：
   1. 给该 chunk 追加一条层级记录（levels 数组），更新 solo 为历史最高
   2. 达到目标层级 → status=passed；否则保持 in_progress（进度不丢）
   3. gateCount += 1，并按事件间隔推进该概念的复习项
-  4. 写 updatedAt 与 log
+  4. 退役：事件到期时连续两次通过、且该块无 open 错误概念 → 移出 reviewQueue
+  5. 写 updatedAt 与 log
 
 不打印“已掌握”这类话：只打印机械事实，供对话里引用。
 """
@@ -54,6 +57,7 @@ def main():
     ap.add_argument("--target", default=None, choices=LEVELS)
     ap.add_argument("--result", default=None, choices=["pass", "fail"],
                     help="复习时直接指定结果，不按目标层级判定")
+    ap.add_argument("--fragile", action="store_true", help="答对但信心低：通过，但复习优先")
     ap.add_argument("--force-fail", action="store_true", help="（旧参数）等同 --result fail")
     a = ap.parse_args()
 
@@ -88,23 +92,35 @@ def main():
 
     # 复习项：事件驱动推进
     key = a.chunk
-    item = next((r for r in s.get("reviewQueue", []) if r.get("chunk") == key), None)
+    queue = s.setdefault("reviewQueue", [])
+    item = next((r for r in queue if r.get("chunk") == key), None)
     if item is None:
         item = {"chunk": key, "concept": chunk["title"], "intervalGates": 1,
                 "lastSeenGate": gate, "fails": 0, "lastResult": None}
-        s.setdefault("reviewQueue", []).append(item)
+        queue.append(item)
+    was_due = item.get("nextGate") is not None and item["nextGate"] <= gate - 1
     if reached:
         item["intervalGates"] = min(max(item.get("intervalGates", 1) * 2, 2), MAX_INTERVAL_GATES)
         item["lastResult"] = "pass"
         item["failTotal"] = item.get("failTotal", 0) + item.get("fails", 0)
         item["fails"] = 0
+        item["fragile"] = a.fragile
+        if was_due:
+            item["dueStreak"] = item.get("dueStreak", 0) + 1
     else:
         item["intervalGates"] = 1
         item["fails"] = item.get("fails", 0) + 1
         item["lastResult"] = "fail"
+        item["dueStreak"] = 0
     item["lastSeenGate"] = gate
     item["nextGate"] = gate + item["intervalGates"]
     item["due"] = (today + datetime.timedelta(days=FALLBACK_DAYS if reached else 1)).isoformat()
+
+    open_mis = any(m.get("status") == "open" and m.get("chunk") == key
+                   for m in s.get("misconceptions", []))
+    retired = item.get("dueStreak", 0) >= 2 and not item.get("fragile") and not open_mis
+    if retired:
+        queue.remove(item)
 
     s["updatedAt"] = now
     s.setdefault("log", []).append({
@@ -115,7 +131,8 @@ def main():
     total = len(s.get("chunks", []))
     done = sum(1 for c in s.get("chunks", []) if c.get("status") == "passed")
     print(f"gate#{gate} {a.chunk} {a.level} → {'达标' if reached else '未达标'}｜"
-          f"进度 {done}/{total}｜下次复习 gate#{item['nextGate']}（保底 {item['due']}）")
+          f"进度 {done}/{total}｜" + ("复习项已退役" if retired else
+          f"下次复习 gate#{item['nextGate']}（保底 {item['due']}）"))
 
 
 if __name__ == "__main__":

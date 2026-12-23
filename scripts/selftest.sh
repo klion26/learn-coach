@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 自测：在临时目录里跑一遍 record / review / list，不碰真实学习数据。
+# 自测：在临时目录里跑一遍 record / review / note / list，不碰真实学习数据。
 # 用法：scripts/selftest.sh    退出码 0 表示通过。
 set -euo pipefail
 
@@ -71,5 +71,46 @@ item = next(r for r in s["reviewQueue"] if r["chunk"] == "c1")
 assert item["fails"] >= 1 and item["intervalGates"] == 1, item
 PY
 ok "state.json 结构符合 references/state.md"
+
+R() { python3 "$HERE/record.py" demo "$@"; }
+N() { python3 "$HERE/note.py" demo "$@"; }
+
+R --chunk c2 --level relational --fragile --evidence "selftest: 心虚地对" >/dev/null   # gate#4
+python3 "$HERE/review.py" demo --n 3 | grep -q "fragile" || fail "review 应列出 fragile 项"
+ok "--fragile 通过但进入复习优先级"
+
+N miscon --chunk c1 --claim "selftest 错误概念" --evidence "Q1" --probe "换情境" | grep -q "m1 open" \
+  || fail "note miscon 应生成 m1"
+python3 "$HERE/review.py" demo --n 1 | grep -q "错误概念 m1" || fail "open 错误概念应排第一"
+N resolve m1 --evidence "selftest: 重考通过" >/dev/null
+ok "note miscon / resolve，且错误概念优先复习"
+
+R --chunk c1 --level relational --evidence "到期复习 1" >/dev/null   # gate#5，c1 到期
+R --chunk c2 --level relational --evidence "c2 复习" >/dev/null      # gate#6
+R --chunk c2 --level relational --evidence "c2 复习" >/dev/null      # gate#7
+out4="$(R --chunk c1 --level relational --evidence "到期复习 2")"   # gate#8，c1 再次到期
+echo "$out4" | grep -q "已退役" || fail "连续两次到期通过应退役：$out4"
+ok "退役规则：事件到期连续两次通过即移出队列"
+
+N pending --chunk c2 --task "任务 2-A" --question "Q1？" --question "Q2？" >/dev/null
+"$HERE/list.sh" | grep -q "未完成：任务 2-A" || fail "list.sh 应显示 pending"
+N pending --clear >/dev/null
+N capability "能做 selftest" >/dev/null
+N defer "之后再讲的问题" --after c2 | grep -q "d1" || fail "note defer 应生成 d1"
+N answered d1 >/dev/null
+N integrate --result pass --evidence "selftest" | grep -q "PASS" || fail "note integrate"
+N pause >/dev/null
+python3 - "$D/state.json" <<'PY2'
+import json, sys
+s = json.load(open(sys.argv[1]))
+assert "pending" not in s, s.get("pending")
+assert s["capabilities"] == ["能做 selftest"], s["capabilities"]
+assert s["deferred"][0]["status"] == "answered", s["deferred"]
+assert s["integrate"]["result"] == "pass", s["integrate"]
+assert s["misconceptions"][0]["status"] == "resolved", s["misconceptions"]
+assert not any(r["chunk"] == "c1" for r in s["reviewQueue"]), s["reviewQueue"]
+assert s["log"][-1]["event"] == "pause", s["log"][-1]
+PY2
+ok "note.py 写入 pending / capability / deferred / integrate / pause"
 
 echo "全部通过"

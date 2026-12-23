@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 列出所有已保存的学习主题。用法：scripts/list.sh [--all]
-# 扫描 $LEARN_HOME 与当前目录的 ./learn。
+# 扫描 $LEARN_HOME 与当前目录的 ./learn-coach。
 set -uo pipefail
 
 LEARN_HOME="${LEARN_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/learn-coach}"
