@@ -5,7 +5,7 @@
   record.py <slug> --chunk c3 --level relational --evidence "GATE3 四问全对"
   可选：--target extended_abstract（默认取 state.json 里的 mission.targetSolo）
         --result pass|fail  复习时直接指定结果，不按目标层级判定
-        --fragile       答对但信心低（< 40%）：照常通过，但复习优先
+        --fragile       答对但信心低：照常通过，但复习优先
         --force-fail    （旧参数）等同 --result fail
 
 做的事：

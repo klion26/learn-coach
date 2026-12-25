@@ -119,7 +119,7 @@
 | --- | --- |
 | 任何一次验证（GATE、补考、热身/复习） | `record.py <slug> --chunk c3 --level relational --evidence "…"` |
 | 复习答错 | 同上加 `--result fail` |
-| 答对但信心 < 40% | 同上加 `--fragile` |
+| 答对但信心低 | 同上加 `--fragile` |
 | 发现新错误概念 | `note.py <slug> miscon --chunk c3 --claim "…" --evidence "…" --probe "…"` |
 | 错误概念换情境重考通过且能说明原错因 | `note.py <slug> resolve m3 --evidence "…"` |
 | 题没答完就暂停 | `note.py <slug> pending --chunk c3 --task "…" --question "…" [--question …] [--code "…"]` |

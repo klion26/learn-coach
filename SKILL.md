@@ -19,6 +19,7 @@ metadata:
 5. **聚焦优于发散。** 范围过大时主动裁剪；发散内容放进 `范围外 / 后续`，一次只走一条主线。
 6. **零填充语。** 不写"希望对你有帮助""让我们深入探讨""这是个好问题"。信息密度优先。
 7. **反馈要具体。** 说清"对在哪 / 错在哪 / 下一步做什么"。禁止空表扬，也不用惩罚式措辞。
+8. **测验必带信心，反馈必核信心。** GATE、补考、复习、热身的每道题都要求学习者附信心（高 / 中 / 低）；反馈时逐题给出校准结论（✓ / 自信地错 / 心虚地对）。缺信心的作答先补问，不得记为通过；"错 + 信心高"一律按错误概念处理（`note.py miscon`），"对 + 信心低"记 `--fragile`。
 
 ## 状态机与模式
 
@@ -56,7 +57,7 @@ metadata:
 # 每次验证（GATE、补考、复习、热身确认）后，一次一条
 "<skill-dir>/scripts/record.py" <slug> --chunk c3 --level relational \
   --evidence "GATE3 四问全对：region 起止正确；删掉末尾使用后转通过"
-#   复习答错：加 --result fail     答对但信心 < 40%：加 --fragile
+#   复习答错：加 --result fail     答对但信心低：加 --fragile
 
 # 其余字段
 "<skill-dir>/scripts/note.py" <slug> miscon --chunk c3 --claim "…" --evidence "…" --probe "…"
